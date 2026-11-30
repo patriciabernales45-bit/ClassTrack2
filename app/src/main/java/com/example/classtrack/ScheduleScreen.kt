@@ -23,7 +23,6 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavController
 import kotlinx.coroutines.delay
 import java.util.Calendar
-import java.util.TimeZone
 
 /**
  * SCHEDULE: Daily / Weekly
@@ -345,8 +344,50 @@ private fun CalendarDialog(
     classes: List<ClassItem>,
     onDismiss: () -> Unit
 ) {
+    val monthNames = listOf(
+        "January", "February", "March", "April",
+        "May", "June", "July", "August",
+        "September", "October", "November", "December"
+    )
 
-    val state = rememberDatePickerState()
+    var displayedMonth by remember {
+        mutableStateOf(
+            Calendar.getInstance().apply {
+                set(Calendar.DAY_OF_MONTH, 1)
+            }
+        )
+    }
+
+    var selectedDate by remember {
+        mutableStateOf(Calendar.getInstance())
+    }
+
+    val monthCalendar = displayedMonth.clone() as Calendar
+    val firstDayOffset =
+        monthCalendar.get(Calendar.DAY_OF_WEEK) - 1
+
+    val daysInMonth =
+        monthCalendar.getActualMaximum(Calendar.DAY_OF_MONTH)
+
+    val totalCells =
+        ((firstDayOffset + daysInMonth + 6) / 7) * 7
+
+    val selectedYmd = Util.ymd(
+        selectedDate.get(Calendar.YEAR),
+        selectedDate.get(Calendar.MONTH),
+        selectedDate.get(Calendar.DAY_OF_MONTH)
+    )
+
+    val selectedDow =
+        selectedDate.get(Calendar.DAY_OF_WEEK)
+
+    val selectedClasses = classes
+        .filter {
+            it.hasDay(selectedDow) &&
+                    it.from <= selectedYmd &&
+                    it.until >= selectedYmd
+        }
+        .sortedBy { it.startMin }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -354,110 +395,202 @@ private fun CalendarDialog(
             usePlatformDefaultWidth = false
         )
     ) {
-
         Card(
-            Modifier.padding(16.dp),
-            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp),
+            shape = RoundedCornerShape(18.dp),
             colors = CardDefaults.cardColors(
                 containerColor = Color(0xFFF6F3EC)
             )
         ) {
-
             Column(
-                Modifier
+                modifier = Modifier
+                    .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
-                    .padding(8.dp)
+                    .padding(12.dp)
             ) {
 
-                DatePicker(
-                    state,
-                    showModeToggle = false,
-                    title = null,
-                    headline = null,
-                    colors = DatePickerDefaults.colors(
-                        containerColor = Color(0xFFF6F3EC),
-                        selectedDayContainerColor = Navy,
-                        todayDateBorderColor = Navy,
-                        todayContentColor = Navy
-                    )
-                )
-
-                val ms = state.selectedDateMillis
-
-                Column(
-                    Modifier.padding(horizontal = 16.dp)
+                // CALENDAR HEADER
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Text(
+                        "Calendar",
+                        modifier = Modifier.weight(1f),
+                        fontSize = 19.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Navy
+                    )
 
-                    if (ms == null) {
+                    TextButton(
+                        onClick = onDismiss
+                    ) {
+                        Text("Close", color = Navy)
+                    }
+                }
 
-                        Text(
-                            "Tap a date to see its subjects",
-                            fontSize = 12.5.sp
-                        )
-
-                    } else {
-
-                        // DatePicker returns midnight UTC
-                        val c = Calendar.getInstance(
-                            TimeZone.getTimeZone("UTC")
-                        ).apply {
-                            timeInMillis = ms
+                // MONTH NAVIGATION
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    TextButton(
+                        onClick = {
+                            displayedMonth =
+                                (displayedMonth.clone() as Calendar).apply {
+                                    add(Calendar.MONTH, -1)
+                                }
                         }
+                    ) {
+                        Text("<", fontSize = 22.sp, color = Navy)
+                    }
 
-                        val ymd = Util.ymd(
-                            c.get(Calendar.YEAR),
-                            c.get(Calendar.MONTH),
-                            c.get(Calendar.DAY_OF_MONTH)
-                        )
+                    Text(
+                        "${monthNames[displayedMonth.get(Calendar.MONTH)]} " +
+                                "${displayedMonth.get(Calendar.YEAR)}",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Navy
+                    )
 
-                        val dow = c.get(Calendar.DAY_OF_WEEK)
+                    TextButton(
+                        onClick = {
+                            displayedMonth =
+                                (displayedMonth.clone() as Calendar).apply {
+                                    add(Calendar.MONTH, 1)
+                                }
+                        }
+                    ) {
+                        Text(">", fontSize = 22.sp, color = Navy)
+                    }
+                }
 
-                        // Include only classes within their valid dates
-                        val list = classes
-                            .filter {
-                                it.hasDay(dow) &&
-                                        it.from <= ymd &&
-                                        it.until >= ymd
-                            }
-                            .sortedBy { it.startMin }
-
-                        Text(
-                            "${Util.DAYS[dow - 1]}, ${Util.niceDate(ymd)}",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-
-                        if (list.isEmpty()) {
-
+                // WEEKDAY HEADERS
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    listOf(
+                        "SUN", "MON", "TUE", "WED",
+                        "THU", "FRI", "SAT"
+                    ).forEach { day ->
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(32.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
                             Text(
-                                "No subject",
-                                Modifier.padding(top = 4.dp),
-                                fontSize = 12.5.sp,
-                                color = Color(0xFF777777)
+                                day,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Navy
                             )
+                        }
+                    }
+                }
 
-                        } else {
+                // ALL DATES - 7 COLUMNS
+                for (week in 0 until totalCells / 7) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        for (column in 0..6) {
+                            val index = week * 7 + column
+                            val dayNumber =
+                                index - firstDayOffset + 1
 
-                            list.forEach {
+                            if (dayNumber in 1..daysInMonth) {
 
-                                Text(
-                                    "• ${it.subject} (${Util.fmt(it.startMin)})",
-                                    Modifier.padding(top = 4.dp),
-                                    fontSize = 12.5.sp
+                                val isSelected =
+                                    selectedDate.get(Calendar.YEAR) ==
+                                            displayedMonth.get(Calendar.YEAR) &&
+                                            selectedDate.get(Calendar.MONTH) ==
+                                            displayedMonth.get(Calendar.MONTH) &&
+                                            selectedDate.get(Calendar.DAY_OF_MONTH) ==
+                                            dayNumber
+
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(42.dp)
+                                        .padding(2.dp)
+                                        .background(
+                                            if (isSelected) Navy
+                                            else Color.Transparent,
+                                            RoundedCornerShape(10.dp)
+                                        )
+                                        .clickable {
+                                            selectedDate =
+                                                (displayedMonth.clone() as Calendar).apply {
+                                                    set(
+                                                        Calendar.DAY_OF_MONTH,
+                                                        dayNumber
+                                                    )
+                                                }
+                                        },
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        dayNumber.toString(),
+                                        fontSize = 13.sp,
+                                        fontWeight = if (isSelected)
+                                            FontWeight.Bold
+                                        else FontWeight.Normal,
+                                        color = if (isSelected)
+                                            Color.White
+                                        else Color.Black
+                                    )
+                                }
+
+                            } else {
+                                Spacer(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(42.dp)
                                 )
                             }
                         }
                     }
                 }
 
-                TextButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.align(Alignment.End)
-                ) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(vertical = 10.dp),
+                    color = Color(0xFFD9D3C4)
+                )
+
+                // SELECTED DATE
+                Text(
+                    "${Util.DAYS[selectedDow - 1]}, " +
+                            Util.niceDate(selectedYmd),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Navy
+                )
+
+                Spacer(Modifier.height(8.dp))
+
+                if (selectedClasses.isEmpty()) {
                     Text(
-                        "Close",
-                        color = Navy
+                        "No subject scheduled for this day.",
+                        fontSize = 12.sp,
+                        color = Color.Gray
                     )
+                } else {
+                    selectedClasses.forEach { item ->
+                        Text(
+                            "• ${item.subject} (${Util.fmt(item.startMin)})",
+                            modifier = Modifier.padding(vertical = 4.dp),
+                            fontSize = 12.sp,
+                            color = Color.Black
+                        )
+                    }
                 }
             }
         }

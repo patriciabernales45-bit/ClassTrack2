@@ -178,7 +178,10 @@ fun App() {
 
             // 7. SETTINGS
             composable("settings") {
-                SettingsScreen(vm, navController)
+                SettingsScreen(
+                    vm = vm,
+                    nav = navController
+                )
             }
 
             // 8. HISTORY
