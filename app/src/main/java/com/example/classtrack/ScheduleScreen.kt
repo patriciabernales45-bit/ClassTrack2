@@ -30,9 +30,14 @@ import java.util.Calendar
  * Calendar icon and ONE Add Class button.
  */
 @Composable
-fun ScheduleScreen(vm: AppViewModel, nav: NavController) {
-
-    var weekly by remember { mutableStateOf(false) }
+fun ScheduleScreen(
+    vm: AppViewModel,
+    nav: NavController,
+    initialMode: String = "daily"
+) {
+    var weekly by remember(initialMode) {
+        mutableStateOf(initialMode == "weekly")
+    }
 
     // 1 = Sunday ... 7 = Saturday
     var sel by remember {

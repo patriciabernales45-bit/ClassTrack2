@@ -1,3 +1,4 @@
+
 package com.example.classtrack
 
 import androidx.activity.compose.BackHandler
@@ -14,36 +15,116 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import kotlinx.coroutines.delay
 
-/** Holds the 4 main tabs (Home, Schedule, Reminders, Profile) and the floating bottom bar. */
 @Composable
 fun MainScreen(vm: AppViewModel, nav: NavController) {
+
     var tab by rememberSaveable { mutableIntStateOf(0) }
+
+    // Controls whether Schedule opens in Daily or Weekly mode
+    var scheduleMode by rememberSaveable {
+        mutableStateOf("daily")
+    }
+
     val haptic = LocalHapticFeedback.current
 
-    // REAL-TIME: every 30 seconds reload everything from MySQL
-    LaunchedEffect(Unit) { while (true) { vm.refresh(); delay(30_000) } }
+    LaunchedEffect(Unit) {
+        while (true) {
+            vm.refresh()
+            delay(30_000)
+        }
+    }
 
-    // phone Back button: from Schedule / Reminders / Profile go to Home first
-    BackHandler(enabled = tab != 0) { tab = 0 }
+    BackHandler(enabled = tab != 0) {
+        tab = 0
+    }
 
-    Box(Modifier.fillMaxSize().background(Cream)) {
-        Box(Modifier.fillMaxSize().padding(bottom = 92.dp)) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Cream)
+    ) {
+
+        Box(
+            Modifier
+                .fillMaxSize()
+                .padding(bottom = 92.dp)
+        ) {
+
             when (tab) {
-                0 -> HomeScreen(vm, nav) { tab = it }
-                1 -> ScheduleScreen(vm, nav)
+
+                0 -> HomeScreen(
+                    vm = vm,
+                    nav = nav,
+                    openTab = { tab = it },
+                    openSchedule = { mode ->
+                        scheduleMode = mode
+                        tab = 1
+                    }
+                )
+
+                1 -> ScheduleScreen(
+                    vm = vm,
+                    nav = nav,
+                    initialMode = scheduleMode
+                )
+
                 2 -> RemindersScreen(vm, nav)
-                else -> ProfileScreen(vm, nav) { tab = it }
+
+                else -> ProfileScreen(vm, nav) {
+                    tab = it
+                }
             }
         }
-        // ----- floating bottom bar -----
-        FloatCard(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp).fillMaxWidth().height(60.dp),
-            color = androidx.compose.ui.graphics.Color.White, elevation = 12.dp, radius = 30.dp) {
+
+        // FLOATING BOTTOM NAVIGATION BAR
+        FloatCard(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(16.dp)
+                .fillMaxWidth()
+                .height(60.dp),
+            color = androidx.compose.ui.graphics.Color.White,
+            elevation = 12.dp,
+            radius = 30.dp
+        ) {
+
             Row(Modifier.fillMaxSize()) {
-                listOf(R.drawable.ic_home, R.drawable.ic_calendar, R.drawable.ic_bell, R.drawable.ic_person).forEachIndexed { i, icon ->
-                    Box(Modifier.weight(1f).fillMaxHeight().clickable {
-                        if (vm.prefs.flag("hap")) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)   // Settings > Haptics
-                        tab = i
-                    }, Alignment.Center) { Ic(icon, if (tab == i) Navy else GrayIcon, 28.dp) }
+
+                listOf(
+                    R.drawable.ic_home,
+                    R.drawable.ic_calendar,
+                    R.drawable.ic_bell,
+                    R.drawable.ic_person
+                ).forEachIndexed { i, icon ->
+
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clickable {
+
+                                if (vm.prefs.flag("hap")) {
+                                    haptic.performHapticFeedback(
+                                        HapticFeedbackType.TextHandleMove
+                                    )
+                                }
+
+                                if (i == 1) {
+                                    scheduleMode = "daily"
+                                }
+
+                                tab = i
+                            },
+                        Alignment.Center
+                    ) {
+
+                        Ic(
+                            icon,
+                            if (tab == i) Navy else GrayIcon,
+                            28.dp
+                        )
+                    }
                 }
             }
         }

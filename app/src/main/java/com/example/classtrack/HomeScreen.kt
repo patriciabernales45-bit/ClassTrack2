@@ -34,8 +34,9 @@ import java.util.Locale
 fun HomeScreen(
     vm: AppViewModel,
     nav: NavController,
-    openTab: (Int) -> Unit
-) {
+    openTab: (Int) -> Unit,
+    openSchedule: (String) -> Unit
+){
     // Refresh the clock every 30 seconds
     var now by remember {
         mutableLongStateOf(System.currentTimeMillis())
@@ -192,7 +193,6 @@ fun HomeScreen(
                 }
             }
         }
-
         // STATISTICS
         Row(
             modifier = Modifier
@@ -200,19 +200,27 @@ fun HomeScreen(
                 .padding(top = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+
             StatCard(
                 R.drawable.ic_calendar_plus,
                 today.size,
                 "Classes today",
-                Modifier.weight(1f)
+                Modifier.weight(1f),
+                onClick = {
+                    openSchedule("daily")
+                }
             )
 
             StatCard(
                 R.drawable.ic_list,
                 vm.classes.size,
                 "Total classes",
-                Modifier.weight(1f)
+                Modifier.weight(1f),
+                onClick = {
+                    openSchedule("weekly")
+                }
             )
+
         }
 
         // PINNED NOTES
@@ -332,10 +340,12 @@ private fun StatCard(
     icon: Int,
     number: Int,
     label: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit = {}
 ) {
     FloatCard(
-        modifier = modifier.height(130.dp)
+        modifier = modifier.height(130.dp),
+        onClick = onClick
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),
