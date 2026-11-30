@@ -5,6 +5,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -18,7 +19,9 @@ import kotlinx.coroutines.delay
 @Composable
 fun MainScreen(vm: AppViewModel, nav: NavController) {
 
-    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var tab by rememberSaveable {
+        mutableIntStateOf(0)
+    }
 
     // Controls whether Schedule opens in Daily or Weekly mode
     var scheduleMode by rememberSaveable {
@@ -26,6 +29,10 @@ fun MainScreen(vm: AppViewModel, nav: NavController) {
     }
 
     val haptic = LocalHapticFeedback.current
+    val backgroundColor = MaterialTheme.colorScheme.background
+    val navBarColor = MaterialTheme.colorScheme.surface
+    val selectedColor = MaterialTheme.colorScheme.primary
+    val unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -41,7 +48,7 @@ fun MainScreen(vm: AppViewModel, nav: NavController) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(Cream)
+            .background(backgroundColor)
     ) {
 
         Box(
@@ -84,7 +91,7 @@ fun MainScreen(vm: AppViewModel, nav: NavController) {
                 .padding(16.dp)
                 .fillMaxWidth()
                 .height(60.dp),
-            color = androidx.compose.ui.graphics.Color.White,
+            color = navBarColor,
             elevation = 12.dp,
             radius = 30.dp
         ) {
@@ -104,9 +111,10 @@ fun MainScreen(vm: AppViewModel, nav: NavController) {
                             .fillMaxHeight()
                             .clickable {
 
-                                if (vm.prefs.flag("hap")) {
+                                // Actual haptic feedback follows Settings
+                                if (vm.settings.haptics) {
                                     haptic.performHapticFeedback(
-                                        HapticFeedbackType.TextHandleMove
+                                        HapticFeedbackType.LongPress
                                     )
                                 }
 
@@ -121,7 +129,8 @@ fun MainScreen(vm: AppViewModel, nav: NavController) {
 
                         Ic(
                             icon,
-                            if (tab == i) Navy else GrayIcon,
+                            if (tab == i) selectedColor
+                            else unselectedColor,
                             28.dp
                         )
                     }
