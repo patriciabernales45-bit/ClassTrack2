@@ -41,7 +41,14 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController, openTab: (Int) -> Unit) 
             else Toast.makeText(ctx, "Could not use that photo", Toast.LENGTH_SHORT).show()
         }
     }
-    fun goToLogin() { nav.navigate("auth") { popUpTo("main") { inclusive = true } } }
+    fun goToSplash() {
+        nav.navigate("splash") {
+            popUpTo(0) {
+                inclusive = true
+            }
+            launchSingleTop = true
+        }
+    }
 
     Box(Modifier.fillMaxSize()) {
         // tan header
@@ -71,13 +78,45 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController, openTab: (Int) -> Unit) 
             }
 
             // Log out (floating)
-            FloatCard(Modifier.fillMaxWidth().padding(top = 38.dp).height(61.dp), elevation = 10.dp, onClick = {
-                message = "Logging out..."
-                scope.launch { delay(1000); vm.logout(); message = null; goToLogin() }
-            }) {
-                Row(Modifier.fillMaxSize().padding(start = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+            FloatCard(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(top = 38.dp)
+                    .height(61.dp),
+                elevation = 10.dp,
+                onClick = {
+                    message = "Logging out..."
+
+                    scope.launch {
+                        delay(1000)
+
+                        // Clear active login session only
+                        SessionManager.setLoggedIn(ctx, false)
+
+                        // Logout from backend
+                        vm.logout()
+
+                        message = null
+
+                        // Return to Splash Screen
+                        goToSplash()
+                    }
+                }
+            ) {
+                Row(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(start = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Ic(R.drawable.ic_logout, size = 22.dp)
-                    Text("Log out", Modifier.padding(start = 14.dp), fontSize = 13.5.sp, fontWeight = FontWeight.Bold)
+
+                    Text(
+                        "Log out",
+                        Modifier.padding(start = 14.dp),
+                        fontSize = 13.5.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
             // Delete Account (floating)
@@ -97,15 +136,47 @@ fun ProfileScreen(vm: AppViewModel, nav: NavController, openTab: (Int) -> Unit) 
             Ic(R.drawable.ic_close, modifier = Modifier.align(Alignment.End).clickable { askDelete = false })
             Text("Are you sure you want to delete your account ?", Modifier.padding(top = 10.dp), fontSize = 20.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             Text("This action cannot be undone.", Modifier.padding(top = 10.dp, bottom = 20.dp), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color(0xFF777777))
-            NavyButton("Yes", {
-                askDelete = false
-                scope.launch {
-                    val err = vm.deleteAccount()                       // removes the account, classes, history and notes from MySQL
-                    if (err == null) { message = "Account Deleted."; delay(1200); message = null; goToLogin() }
-                    else Toast.makeText(ctx, err, Toast.LENGTH_LONG).show()
-                }
-            }, container = Pink, content = PinkText, radius = 6.dp, size = 18.sp)
+            NavyButton(
+                "Yes",
+                onClick = {
+                    askDelete = false
+
+                    scope.launch {
+                        val err = vm.deleteAccount()
+
+                        if (err == null) {
+
+                            // Clear login and registered account status
+                            SessionManager.clearAccount(ctx)
+
+                            // Clear local session
+                            vm.logout()
+
+                            message = "Account Deleted."
+
+                            delay(1200)
+
+                            message = null
+
+                            // Return to Splash Screen
+                            goToSplash()
+
+                        } else {
+                            Toast.makeText(
+                                ctx,
+                                err,
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                },
+                container = Pink,
+                content = PinkText,
+                radius = 6.dp,
+                size = 18.sp
+            )
+    message?.let { MessageDialog(it) }
         }
     }
-    message?.let { MessageDialog(it) }
 }
+

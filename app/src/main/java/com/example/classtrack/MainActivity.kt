@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -24,6 +25,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 
 class MainActivity : ComponentActivity() {
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -44,20 +46,23 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun App() {
+
     val context = LocalContext.current
 
     val vm: AppViewModel = viewModel()
-    val nav = rememberNavController()
 
-    // Check whether the user has an active login session.
-    val startDestination =
+    val navController = rememberNavController()
+
+    // Check saved login session
+    val startDestination = remember {
         if (SessionManager.isLoggedIn(context)) {
             "main"
         } else {
             "splash"
         }
+    }
 
-    // Android 13+: request notification permission.
+    // Android 13+ notification permission
     val askNotifications =
         rememberLauncherForActivityResult(
             ActivityResultContracts.RequestPermission()
@@ -71,10 +76,8 @@ fun App() {
         }
     }
 
-    val int = { name: String ->
-        navArgument(name) {
-            type = NavType.IntType
-        }
+    fun int(name: String) = navArgument(name) {
+        type = NavType.IntType
     }
 
     Box(
@@ -82,45 +85,41 @@ fun App() {
             .fillMaxSize()
             .background(Cream)
     ) {
+
         NavHost(
-            navController = nav,
+            navController = navController,
             startDestination = startDestination
         ) {
 
-            // 1. Landing page
+            // 1. SPLASH SCREEN
             composable("splash") {
-                SplashScreen {
-                    nav.navigate(
-                        if (SessionManager.isLoggedIn(context)) {
-                            "main"
-                        } else {
-                            "auth"
+                SplashScreen(
+                    onStart = {
+                        navController.navigate("auth") {
+                            popUpTo("splash") {
+                                inclusive = true
+                            }
                         }
-                    ) {
-                        popUpTo("splash") {
-                            inclusive = true
-                        }
-                        launchSingleTop = true
                     }
-                }
+                )
             }
 
-            // 2. Login / Register
+            // 2. LOGIN AND REGISTER
             composable("auth") {
                 AuthScreen(
                     vm = vm,
-                    onDone = {
-                        SessionManager.setLoggedIn(context, true)
 
-                        nav.navigate("main") {
+                    onDone = {
+                        navController.navigate("main") {
                             popUpTo("auth") {
                                 inclusive = true
                             }
                             launchSingleTop = true
                         }
                     },
+
                     onClose = {
-                        nav.navigate("splash") {
+                        navController.navigate("splash") {
                             popUpTo("auth") {
                                 inclusive = true
                             }
@@ -129,61 +128,67 @@ fun App() {
                 )
             }
 
-            // 3. Main screen / Home
+            // 3. MAIN APPLICATION
             composable("main") {
-                MainScreen(vm, nav)
+                MainScreen(
+                    vm = vm,
+                    nav = navController
+                )
             }
 
-            // 4. Add class
+            // 4. ADD CLASS
             composable(
                 "add/{id}",
-                listOf(int("id"))
+                arguments = listOf(int("id"))
             ) {
                 AddClassScreen(
                     vm,
-                    nav,
+                    navController,
                     it.arguments!!.getInt("id")
                 )
             }
 
-            // 5. Subject details
+            // 5. SUBJECT DETAILS
             composable(
                 "detail/{id}",
-                listOf(int("id"))
+                arguments = listOf(int("id"))
             ) {
                 SubjectDetailScreen(
                     vm,
-                    nav,
+                    navController,
                     it.arguments!!.getInt("id")
                 )
             }
 
-            // 6. Notes
+            // 6. NOTES
             composable(
                 "note/{classId}/{noteId}",
-                listOf(int("classId"), int("noteId"))
+                arguments = listOf(
+                    int("classId"),
+                    int("noteId")
+                )
             ) {
                 NoteScreen(
                     vm,
-                    nav,
+                    navController,
                     it.arguments!!.getInt("classId"),
                     it.arguments!!.getInt("noteId")
                 )
             }
 
-            // 7. Settings
+            // 7. SETTINGS
             composable("settings") {
-                SettingsScreen(vm, nav)
+                SettingsScreen(vm, navController)
             }
 
-            // 8. History
+            // 8. HISTORY
             composable("history") {
-                HistoryScreen(vm, nav)
+                HistoryScreen(vm, navController)
             }
 
-            // 9. Edit profile
+            // 9. EDIT PROFILE
             composable("editprofile") {
-                EditProfileScreen(vm, nav)
+                EditProfileScreen(vm, navController)
             }
         }
     }
