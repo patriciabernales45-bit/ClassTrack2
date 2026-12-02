@@ -254,6 +254,7 @@ fun App() {
                         )
                     }
 
+
                     // 9. HISTORY
                     composable("history") {
                         HistoryScreen(vm, navController)

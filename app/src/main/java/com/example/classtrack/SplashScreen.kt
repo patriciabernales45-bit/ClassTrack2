@@ -41,7 +41,7 @@ fun SplashScreen(onStart: () -> Unit) {
                 .padding(top = 18.dp)
                 .alpha(a),
             color = Color.White,
-            fontSize = 32.sp,
+            fontSize = 30.sp,
             fontWeight = FontWeight.ExtraBold
         )
 
@@ -63,8 +63,8 @@ fun SplashScreen(onStart: () -> Unit) {
             onClick = onStart,
             modifier = Modifier
                 .alpha(a)
-                .width(260.dp)
-                .height(56.dp),
+                .width(230.dp)
+                .height(46.dp),
             shape = RoundedCornerShape(10.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = Yellow,
@@ -73,7 +73,7 @@ fun SplashScreen(onStart: () -> Unit) {
         ) {
             Text(
                 "Get Started",
-                fontSize = 19.sp,
+                fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
             )
         }

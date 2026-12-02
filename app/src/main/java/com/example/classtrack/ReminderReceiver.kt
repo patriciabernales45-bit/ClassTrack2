@@ -38,9 +38,11 @@ class ReminderReceiver : BroadcastReceiver() {
         val allowed = Build.VERSION.SDK_INT < 33 ||
                 ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
         if (allowed && !silent) {
-            val n = NotificationCompat.Builder(ctx, "classtrack").setSmallIcon(R.drawable.ic_bell)
-                .setContentTitle(title).setContentText(text).setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true).build()
-            NotificationManagerCompat.from(ctx).notify(if (type == "note") 500000 + id else id * 10 + intent.getIntExtra("day", 0), n)
+            AlarmSoundService.start(
+                ctx,
+                title ?: "ClassTrack Alarm",
+                text ?: "Your reminder is ringing!"
+            )
         }
 
         // Classes repeat every week -> set next week's alarm for the same weekday
