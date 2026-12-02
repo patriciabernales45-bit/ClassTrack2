@@ -23,10 +23,10 @@ object Config {
 
     // Physical Android Phone
     const val PHONE_URL =
-        "http://10.38.61.55/classtrack_api/"
+        "http://10.50.192.55/classtrack_api/"
 
     // Select which device you are testing
-    const val BASE_URL = EMULATOR_URL
+    const val BASE_URL = PHONE_URL
 }
 
 private val gson = Gson()
