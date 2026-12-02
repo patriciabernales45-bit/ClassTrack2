@@ -84,7 +84,17 @@ fun RemindersScreen(vm: AppViewModel, nav: NavController) {
                     Box(Modifier.size(52.dp).background(Gold, CircleShape), Alignment.Center) { Ic(R.drawable.ic_bell, GoldLight, 30.dp) }
                     Text("No per-class reminders yet", Modifier.padding(top = 12.dp), fontSize = 19.sp, fontWeight = FontWeight.Bold)
                     Text("Add a class to set up reminders for it", Modifier.padding(top = 3.dp, bottom = 14.dp), fontSize = 12.5.sp, color = Color(0xFF222222))
-                    NavyButton("+ Add Class", { nav.navigate("add/0") }, Modifier.fillMaxWidth(), container = CardBg, content = Navy, height = 40.dp, size = 13.sp)
+                    NavyButton(
+                        "+ Add Class",
+                        { nav.navigate("add/0") },
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp),
+                        container = Navy,
+                        content = Color.White,
+                        height = 44.dp,
+                        size = 14.sp
+                    )
                 }
             }
         } else vm.classes.forEach { c ->

@@ -176,7 +176,7 @@ fun HomeScreen(
 
                     Text(
                         text = show?.subject ?: "No more classes today",
-                        fontSize = 21.sp,
+                        fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = Navy
                     )
@@ -187,7 +187,7 @@ fun HomeScreen(
                         } else {
                             "${Util.fmt(show.startMin)} - ${Util.fmt(show.endMin)}"
                         },
-                        fontSize = 15.sp,
+                        fontSize = 16.sp,
                         color = Color(0xFF222222)
                     )
                 }

@@ -1,4 +1,3 @@
-
 package com.example.classtrack
 
 import android.app.Application

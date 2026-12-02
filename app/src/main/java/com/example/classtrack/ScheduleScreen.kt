@@ -258,7 +258,10 @@ fun ScheduleScreen(
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 8.dp, bottom = 4.dp)
+                .padding(
+                    top = 8.dp,
+                    bottom = 20.dp
+                )
         )
     }
 

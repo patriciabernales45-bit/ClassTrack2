@@ -1,4 +1,3 @@
-
 package com.example.classtrack
 
 import androidx.compose.foundation.background
@@ -232,23 +231,15 @@ fun AddClassScreen(
 
         ClassImageScanner(
             modifier = Modifier.padding(vertical = 12.dp),
-            onTextRecognized = { recognized ->
-                applyScannedText(recognized)
+            onScanComplete = { result ->
+                scanWarning =
+                    "Scan complete! Detected ${result.lines.size} text lines. " +
+                            "Next, we'll organize them into subjects and schedules."
             },
             onError = { message ->
                 scanWarning = message
             }
         )
-
-        Warning(scanWarning, box = true)
-
-        Text(
-            "Class Details",
-            fontSize = 21.sp,
-            fontWeight = FontWeight.Bold
-        )
-
-        Spacer(Modifier.height(10.dp))
 
         // Academic year and semester.
         Row(
